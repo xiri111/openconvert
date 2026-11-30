@@ -167,6 +167,16 @@ ruff check .               # 风格与静态检查
 
 插件测试在未安装插件时整体跳过，不会误报失败；`plugins/openconvert-md/` 下单独跑 `python -m pytest` 也可以。
 
+### 缺陷注入演练
+
+```bash
+python tools/defect_drill.py        # 约 2 秒
+```
+
+脚本把插件目录复制到临时目录，在**副本**里依次注入 3 处缺陷（竖线不转义、反斜杠不转义、换行不转 `<br>`），
+每次跑一遍插件测试并断言"对应用例确实变红"，最后回到原代码确认全部通过；
+结束时会用 SHA-256 复核仓库源码未被改动。用于证明测试不是摆设，可随时复现或现场演示。
+
 ## 发布
 
 版本号同时出现在 `pyproject.toml`、`src/openconvert/__init__.py` 与 Git Tag 上，三者由测试保证一致（`test_版本号与pyproject一致`）。
