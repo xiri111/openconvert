@@ -10,7 +10,15 @@ openconvert convert -i samples/学生.csv -f json -o 结果.json
 ## 状态
 
 0.1.0 已可用：核心读取、内置 JSON 导出、独立 Markdown 插件、命令行与原子写全部就位，
-测试与 CI 齐备。发布内容与校验值见 [docs/RELEASE.md](docs/RELEASE.md)。
+测试与 CI 齐备。发布内容与校验值见交付包内的 `release/RELEASE.md`（仓库外，随提交 ZIP 提供）。
+
+## 用户、场景与范围
+
+**谁**：要把 CSV 表格交给程序或文档继续用的人——整理实验数据的学生、把导出的名单贴进文档的同事。
+
+**一条完整路径**：`samples/学生.csv`（12 行 4 列）→ 读取层统一成 Table（补列、表头去重、空值归一、BOM 与编码处理）→ 按 `-f` 选导出器（内置 JSON；装了插件多一个 Markdown）→ 原子写盘 → 一行摘要（条数、列数、耗时、大小）。任何一步失败都给一行提示加退出码，不吐 traceback。
+
+**范围边界（本次不做）**：Excel / TSV / 数据库输入；字段类型推断与映射规则配置；GUI 或 Web 界面；插件热加载；一次导出多种格式。
 
 ## 安装
 
@@ -186,7 +194,7 @@ python -m build                                   # 核心 sdist + wheel → dis
 python -m build plugins/openconvert-md --outdir plugins/openconvert-md/dist
 ```
 
-发布的文件名与 SHA256 记录在 [docs/RELEASE.md](docs/RELEASE.md)；在空目录解压/安装后按本文“安装”“用法”各跑一遍即可复现。
+发布的文件名与 SHA256 记录在交付包内的 `release/RELEASE.md`（仓库外，避免为记录最终 SHA 再改已发布的仓库）；在空目录解压/安装后按本文“安装”“用法”各跑一遍即可复现。
 
 ## 已知限制
 
@@ -206,6 +214,24 @@ python -m build plugins/openconvert-md --outdir plugins/openconvert-md/dist
 
 契约细节见 [docs/CONTRACT.md](docs/CONTRACT.md)，设计取舍见 [docs/DESIGN.docx](docs/DESIGN.docx)；本节不重复。
 
+## 协作与贡献入口
+
+- **分支与 PR**：`feat/*`、`fix/*`、`docs/*`，一个 PR 只做一件事；正文固定写「做了什么 / 怎么验证」，不写空话。
+- **审查与合并**：任何改动至少一名其他成员看过再合；审查针对行为、边界、失败处理和测试，只写 LGTM 不算审查。合并由有 push 权限的成员执行（仓库 owner 是成员2，成员1 是协作者）。
+- **代表性记录**：
+  - PR #1（Markdown 插件，成员2）——成员1 审查指出 `_cell()` 只转义 `|`、不管反斜杠：输入 `x\|y` 会输出 `x\\|y`，GFM 把 `\\` 当字面反斜杠，竖线重新变成列分隔符、整行错位。作者按意见改成「先 `\`→`\\` 再 `|`→`\|`」，补 2 条用例（`d8f3277`），复核 15 条用例通过后合并。
+  - PR #10（缺陷注入演练脚本，成员2）——成员1 本机实跑，5 行判定全 OK、结束时源码 SHA-256 未变，合并；同时留 2 条稳健性建议（判定条件别只看“用例名出现”、注入片段别依赖源码书写顺序）。
+  - PR #6（核心）、#5（插件异常归一）、#8（CI 修复）由成员1 提交，PR #7 把 `feat/cli` 整合进 main；合并过程与逐条验证见各 PR 时间线。
+- 平台记录可直接访问：<https://github.com/xiri111/openconvert/pulls?q=is%3Apr>；本地也可用 `git log --merges` 追溯每次合并。
+
+## 成员贡献与AI核验
+
+| 姓名/学号 | 本人实质改动及 Commit/PR | 审查他人的改动及结果 | 关键决策与AI核验 |
+|---|---|---|---|
+| Zhang Xinbo（成员1，学号：） | 统一 Table 与读取层、契约 `exporter_api` 与 `docs/CONTRACT.md`、插件发现与调度、运行期异常归一；PR #6、#5、#8，提交 `debf45c`、`6bd68a2`、`d24b057`、`d2dad85` | PR #1：指出反斜杠转义缺陷并给出修法，复核 `d8f3277` 后同意合并；PR #10：本机实跑复核后合并，留 2 条改进建议 | 采用 AI 建议「插件抛出的任意异常在 registry 统一包成 `ExporterError`，由 CLI 映射退出码 3」；验证方式：装一个抛 `RuntimeError` 的测试插件，实际输出一行 `错误：导出失败：插件 'boom' 执行失败：插件内部炸了`、退出码 3、无残留临时文件，`tests/test_registry.py` 新增 5 条用例；结论：提示与设计文档 4.6 一致，采纳 |
+| 张佳乐（成员2，学号：） | Markdown 独立扩展（入口点声明、契约测试 15 条）、系统设计文档 16 页 8 章 2 图、README 扩展章、反斜杠规则补文档、缺陷注入脚本；PR #1、#2、#4、#9、#10 | 评审 PR #11（README 协作与贡献记录），结论见 PR #11 评论 | （本人补充：一条 AI 建议、是否采用、实际验证与结论） |
+| Kirisame（成员3，学号：） | 命令行与原子写、命令行集成测试、CI 与发布准备；`feat/cli` 提交 `f3105a7`、`0b69ec9`，经 PR #7 合入 main | 评审 PR #11（README 协作与贡献记录），结论见 PR #11 评论 | （本人补充：一条 AI 建议、是否采用、实际验证与结论） |
+
 ## 许可证
 
-MIT License，全文见 [LICENSE](LICENSE)。第三方依赖只有标准库与开发期的 pytest、ruff、build，无运行时第三方依赖。
+MIT License，全文见 [LICENSE](LICENSE)。选它的理由：单人可维护的纯 Python 库，希望被自由复用与二次分发；MIT 只要求保留版权声明，没有 copyleft 传染。关键依赖只有标准库（PSF 许可）与开发期的 pytest、ruff、build（均为 MIT），无运行时第三方依赖，因此没有额外的第三方声明义务。
