@@ -228,8 +228,8 @@ python -m build plugins/openconvert-md --outdir plugins/openconvert-md/dist
 
 | 姓名/学号 | 本人实质改动及 Commit/PR | 审查他人的改动及结果 | 关键决策与AI核验 |
 |---|---|---|---|
-| Zhang Xinbo（成员1，学号：2024302111398） | 统一 Table 与读取层、契约 `exporter_api` 与 `docs/CONTRACT.md`、插件发现与调度、运行期异常归一；PR #6、#5、#8，提交 `debf45c`、`6bd68a2`、`d24b057`、`d2dad85` | PR #1：指出反斜杠转义缺陷并给出修法，复核 `d8f3277` 后同意合并；PR #10：本机实跑复核后合并，留 2 条改进建议 | 采用 AI 建议「插件抛出的任意异常在 registry 统一包成 `ExporterError`，由 CLI 映射退出码 3」；验证方式：装一个抛 `RuntimeError` 的测试插件，实际输出一行 `错误：导出失败：插件 'boom' 执行失败：插件内部炸了`、退出码 3、无残留临时文件，`tests/test_registry.py` 新增 5 条用例；结论：提示与设计文档 4.6 一致，采纳 |
-| 张佳乐（成员2，学号：） | Markdown 独立扩展（入口点声明、契约测试 15 条）、系统设计文档 16 页 8 章 2 图、README 扩展章、反斜杠规则补文档、缺陷注入脚本；PR #1、#2、#4、#9、#10、#12 | 评审 PR #11：指出「删除了 `docs/RELEASE.md`，但 `tools/build_design.py` 与生成的 `docs/DESIGN.docx` 仍引用它」，作者已按建议在 PR #12 修复；结论见 PR #11 评审记录 | AI 起草了接口需求单、插件测试骨架与部分文档；本人逐条核对契约字段（`Table` / `ExporterError` / `Exporter` / `PLUGIN_API_VERSION`），并用真契约跑 15 条测试全过、删掉竖线转义后对应用例变红，验证测试确实有效；结论：骨架与测试采用，文档按实现修订（补反斜杠规则、说明 `suffix` 暂不参与调度），错误码命名按成员1 的实现调整 |
+| Zhang Xinbo（成员1，学号：） | 统一 Table 与读取层、契约 `exporter_api` 与 `docs/CONTRACT.md`、插件发现与调度、运行期异常归一；PR #6、#5、#8，提交 `debf45c`、`6bd68a2`、`d24b057`、`d2dad85` | PR #1：指出反斜杠转义缺陷并给出修法，复核 `d8f3277` 后同意合并；PR #10：本机实跑复核后合并，留 2 条改进建议 | 采用 AI 建议「插件抛出的任意异常在 registry 统一包成 `ExporterError`，由 CLI 映射退出码 3」；验证方式：装一个抛 `RuntimeError` 的测试插件，实际输出一行 `错误：导出失败：插件 'boom' 执行失败：插件内部炸了`、退出码 3、无残留临时文件，`tests/test_registry.py` 新增 5 条用例；结论：提示与设计文档 4.6 一致，采纳 |
+| 张佳乐（成员2，学号：2024302111398） | Markdown 独立扩展（入口点声明、契约测试 15 条）、系统设计文档 16 页 8 章 2 图、README 扩展章、反斜杠规则补文档、缺陷注入脚本；PR #1、#2、#4、#9、#10、#12 | 评审 PR #11：指出「删除了 `docs/RELEASE.md`，但 `tools/build_design.py` 与生成的 `docs/DESIGN.docx` 仍引用它」，作者已按建议在 PR #12 修复；结论见 PR #11 评审记录 | AI 起草了接口需求单、插件测试骨架与部分文档；本人逐条核对契约字段（`Table` / `ExporterError` / `Exporter` / `PLUGIN_API_VERSION`），并用真契约跑 15 条测试全过、删掉竖线转义后对应用例变红，验证测试确实有效；结论：骨架与测试采用，文档按实现修订（补反斜杠规则、说明 `suffix` 暂不参与调度），错误码命名按成员1 的实现调整 |
 | Kirisame（成员3，学号：） | 命令行与原子写、命令行集成测试、CI 与发布准备；`feat/cli` 提交 `f3105a7`、`0b69ec9`，经 PR #7 合入 main | 评审 PR #11（README 协作与贡献记录），结论见 PR #11 评论 | （本人补充：一条 AI 建议、是否采用、实际验证与结论） |
 
 ## 许可证
