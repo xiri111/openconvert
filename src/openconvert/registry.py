@@ -128,8 +128,11 @@ def discover(
         entry_points = importlib.metadata.entry_points(group=ENTRY_POINT_GROUP)
 
     for entry_point in entry_points:
+        exporter = None
         try:
             loaded = entry_point.load()
+            # 实例化也可能抛（缺依赖、构造函数要参数），与 import 失败同样只跳过
+            exporter = loaded() if isinstance(loaded, type) else loaded
         except Exception as exc:
             warnings.warn(
                 f"插件 '{entry_point.name}' 加载失败，已跳过：{exc}",
@@ -138,7 +141,6 @@ def discover(
             )
             continue
 
-        exporter = loaded() if isinstance(loaded, type) else loaded
         if getattr(exporter, "format_name", None) != entry_point.name:
             warnings.warn(
                 f"插件 '{entry_point.name}' 的 format_name 是"
