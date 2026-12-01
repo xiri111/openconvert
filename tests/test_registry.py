@@ -150,6 +150,26 @@ def test_插件导入失败只告警不中断():
     assert registry.formats == ("json",)
 
 
+def test_插件构造失败只告警不中断():
+    """入口点 import 成功、但类实例化抛异常时，也只能跳过这一个插件。"""
+
+    class Boom:
+        api_version = PLUGIN_API_VERSION
+        format_name = "boom"
+        display_name = "构造即炸"
+        suffix = ""
+
+        def __init__(self):
+            raise RuntimeError("构造函数需要参数")
+
+        def export(self, table, out):
+            return None
+
+    with pytest.warns(UserWarning, match="加载失败"):
+        registry = discover(ExporterRegistry(), entry_points=[FakeEntryPoint("boom", Boom)])
+    assert registry.formats == ("json",)
+
+
 def test_插件契约版本不对只告警不中断():
     class Future:
         api_version = PLUGIN_API_VERSION + 1

@@ -103,3 +103,14 @@ python -c "from openconvert.registry import default_registry; print(default_regi
   用户看到的仍是一行提示、退出码 3，临时文件被清理、目标文件保持原样。
   这层兜底只保证“不吓到用户”，插件仍应自己抛 `ExporterError` 并给出准确原因。
 - `KeyboardInterrupt`、`SystemExit` 属中断信号，核心不吞，照常向上抛。
+
+## 八、加载与实例化失败的处理
+
+插件在**被发现阶段**出错不影响核心启动，两类都只跳过该插件并打一行 `UserWarning`：
+
+- `entry_point.load()` 抛异常（模块导入失败、缺依赖）：`插件 '<入口点名>' 加载失败，已跳过：<原因>`；
+- import 成功、但导出器类在 `__init__` 里抛异常（要参数、读配置失败、版本不兼容）：
+  同样按加载失败处理，提示一致，其余格式（含内置 `json`）照常可用。
+
+也就是说，插件的构造函数必须是“无参数且不抛异常”的；需要配置时请放到 `export()` 里读，
+失败就抛 `ExporterError`（见第七节）。
