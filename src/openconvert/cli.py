@@ -5,7 +5,7 @@
 
 ====  ================================================
 0     成功
-2     参数或前置条件不满足（文件不存在、格式不存在、目标已存在）
+2     参数或前置条件不满足（文件不存在、格式不存在、编码名不认识、目标已存在）
 3     读取失败或导出失败（CSV 解码错误、导出器抛 ExporterError；
       插件抛其他异常时由 registry.export 归一成 ExporterError）
 4     写盘失败（临时文件写入或改名失败）
@@ -13,6 +13,7 @@
 """
 
 import argparse
+import codecs
 import os
 import sys
 import time
@@ -90,6 +91,25 @@ def _fail(code: int, message: str) -> int:
     return code
 
 
+def _report(caught: list[warnings.WarningMessage], quiet: bool) -> None:
+    """把捕获到的警告按「警告：」前缀写到 stderr；``--quiet`` 时一句不留。
+
+    插件加载告警与读取告警走同一个出口，``--quiet`` 才能真的安静。
+    """
+    if quiet:
+        return
+    for item in caught:
+        print(f"警告：{item.message}", file=sys.stderr)
+
+
+def _check_encoding(name: str) -> str:
+    """校验编码名；返回规范化后的名字，不认识就抛 :class:`LookupError`。
+
+    放在读文件之前，避免 ``open()`` 里抛 ``LookupError`` 把 traceback 甩给用户。
+    """
+    return codecs.lookup(name).name
+
+
 def _same_file(source: Path, target: Path) -> bool:
     """输出不许写回输入：Windows 下路径大小写不敏感，按 normcase 比较。"""
     try:
@@ -109,7 +129,20 @@ def _convert(args: argparse.Namespace) -> int:
     if not source.is_file():
         return _fail(EXIT_USAGE, f"输入文件不存在：{source}")
 
-    registry = default_registry()
+    try:
+        _check_encoding(args.encoding)
+    except LookupError:
+        return _fail(
+            EXIT_USAGE,
+            f"未知编码 '{args.encoding}'，请写成 utf-8、gbk 这类标准名称",
+        )
+
+    # 插件发现本身也会告警（装了坏插件），一并纳入 --quiet 的管辖范围。
+    with warnings.catch_warnings(record=True) as plugin_warnings:
+        warnings.simplefilter("always")
+        registry = default_registry()
+    _report(plugin_warnings, args.quiet)
+
     try:
         registry.get(args.format)
     except UnknownFormatError as exc:
@@ -128,9 +161,7 @@ def _convert(args: argparse.Namespace) -> int:
     except CSVReadError as exc:
         return _fail(EXIT_CONVERT, str(exc))
 
-    if not args.quiet:
-        for item in caught:
-            print(f"警告：{item.message}", file=sys.stderr)
+    _report(caught, args.quiet)
 
     try:
         size = write_atomic(

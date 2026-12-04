@@ -252,6 +252,68 @@ def test_可指定其他编码(tmp_path, capsys):
     assert json.loads(target.read_text(encoding="utf-8"))[0]["姓名"] == "张三"
 
 
+def test_未知编码退出码2且不吐traceback(tmp_path, capsys):
+    """``--encoding utf-99``：编码名不认识属用法错误，给一行提示，不能甩 LookupError。"""
+    target = tmp_path / "结果.json"
+
+    code, _, err = run(
+        convert(
+            "-i",
+            str(SAMPLES / "学生.csv"),
+            "-f",
+            "json",
+            "-o",
+            str(target),
+            "--encoding",
+            "utf-99",
+        ),
+        capsys,
+    )
+
+    assert code == cli.EXIT_USAGE
+    assert "未知编码 'utf-99'" in err
+    assert "Traceback" not in err
+    assert not target.exists()
+
+
+def test_插件加载失败只告警且quiet时不出声(tmp_path, capsys, monkeypatch):
+    """坏插件（入口点指向不存在的模块）只告警、不影响内置 JSON，``--quiet`` 时一句不留。"""
+    site_packages = tmp_path / "site-packages"
+    dist_info = site_packages / "brokenplug-0.1.dist-info"
+    dist_info.mkdir(parents=True)
+    (dist_info / "METADATA").write_text(
+        "Metadata-Version: 2.1\nName: brokenplug\nVersion: 0.1\n", encoding="utf-8"
+    )
+    (dist_info / "entry_points.txt").write_text(
+        "[openconvert.exporters]\nbrokenplug = brokenplug_missing:Exporter\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "path", [str(site_packages), *sys.path])
+    importlib.invalidate_caches()
+
+    target = tmp_path / "结果.json"
+    code, _, err = run(
+        convert("-i", str(SAMPLES / "学生.csv"), "-f", "json", "-o", str(target)),
+        capsys,
+    )
+
+    assert code == 0
+    assert "警告：" in err
+    assert "brokenplug" in err
+    assert json.loads(target.read_text(encoding="utf-8"))[0]["姓名"] == "张三"
+
+    quiet_target = tmp_path / "结果2.json"
+    code, out, err = run(
+        convert(
+            "-i", str(SAMPLES / "学生.csv"), "-f", "json", "-o", str(quiet_target), "--quiet"
+        ),
+        capsys,
+    )
+
+    assert code == 0
+    assert (out, err) == ("", "")
+
+
 def test_formats列出内置格式与来源(capsys):
     code, out, _ = run(["formats"], capsys)
 
