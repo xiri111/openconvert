@@ -1,6 +1,6 @@
 # OpenConvert 插件契约（v1）
 
-一页说明，给要写插件的人看。叙述版见 `docs/DESIGN.docx` 第 4 章，两者冲突时以本文件与 `exporter_api.py` 为准。
+一页说明，给要写插件的人看。叙述版见 `docs/OpenConvert.docx` 第 4 章，两者冲突时以本文件与 `exporter_api.py` 为准。
 
 ## 一、只有五个公开名
 

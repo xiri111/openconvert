@@ -1,5 +1,5 @@
 # 用 WPS COM 把 docx 导出为 PDF（不影响源文件），用于版式自检。
-# 用法：pwsh -File tools/export_pdf.ps1 -InFile docs/DESIGN.docx -OutFile tools/_preview/DESIGN.pdf [-UpdateFields]
+# 用法：pwsh -File tools/export_pdf.ps1 -InFile docs/OpenConvert.docx -OutFile tools/_preview/DESIGN.pdf [-UpdateFields]
 param(
     [Parameter(Mandatory = $true)][string]$InFile,
     [Parameter(Mandatory = $true)][string]$OutFile,

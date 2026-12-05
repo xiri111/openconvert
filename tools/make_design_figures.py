@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成 DESIGN.docx 的流程图：convert 命令的关键流程（含失败分支）。"""
+"""生成 OpenConvert.docx 的流程图：convert 命令的关键流程（含失败分支）。"""
 import os
 import matplotlib
 matplotlib.use("Agg")

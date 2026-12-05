@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成 docs/DESIGN.docx：课程资料检索平台（RAG Connector Platform）系统设计文档。
+"""生成 docs/OpenConvert.docx：课程资料检索平台（RAG Connector Platform）系统设计文档。
 
 用法：
     python tools/build_design_docx.py

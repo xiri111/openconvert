@@ -3,7 +3,7 @@
 唯一允许插件 import 的模块，公开名只有五个：
 ``PLUGIN_API_VERSION``、``Table``、``ExporterError``、``Exporter`` 以及本模块本身。
 
-契约内容与 ``docs/DESIGN.docx`` 第 4.1 节保持一致；改动本文件即改动契约，
+契约内容与 ``docs/OpenConvert.docx`` 第 4.1 节保持一致；改动本文件即改动契约，
 必须升 ``PLUGIN_API_VERSION`` 并同步插件与文档。
 """
 

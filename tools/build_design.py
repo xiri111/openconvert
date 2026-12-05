@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成 docs/DESIGN.docx：OpenConvert 系统设计文档。
+"""生成 docs/OpenConvert.docx：OpenConvert 系统设计文档。
 
 用法：
     python tools/build_design.py [toc_pages.json]
@@ -20,7 +20,7 @@ from docx.shared import Cm, Pt, RGBColor
 import docx_kit as K
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(BASE, "docs", "DESIGN.docx")
+OUT = os.path.join(BASE, "docs", "OpenConvert.docx")
 IMG = os.path.join(BASE, "docs", "images")
 
 PAGES = {}
